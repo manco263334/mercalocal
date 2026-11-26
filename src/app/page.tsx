@@ -5,7 +5,7 @@ import { Illustration } from "@/components/ui/Illustration";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { MarketGrid } from "@/components/markets/MarketGrid";
+import { MarketGrid } from "@/app/(public)/mercados/components/MarketGrid";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { markets } from "@/lib/data/markets";
 import { popularProductIds, getProductById } from "@/lib/data/products";

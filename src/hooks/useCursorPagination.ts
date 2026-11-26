@@ -1,115 +1,84 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
 import type { CursorFetcher } from "@/types/pagination";
 import type { BaseEntity } from "@/types/base";
+import { useState, useCallback, useEffect } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { Table } from "dexie";
 
-interface UseCursorPaginationOptions<T, TFilter> {
+interface OfflinePaginationOptions<T extends BaseEntity, TFilter> {
+    table: Table<T, string>;
     fetcher: CursorFetcher<T, TFilter>;
     limit?: number;
+    orderByField?: keyof T & string;
     initialFilter?: TFilter;
-    autoFetch?: boolean;
 }
 
-export function useCursorPagination<T extends BaseEntity, TFilter = void>({
+export function useOfflineCursorPagination<T extends BaseEntity, TFilter>({
+    table,
     fetcher,
+    initialFilter: TFilter,
+    orderByField = "createdAt" as keyof T & string,
     limit = 10,
-    initialFilter,
-    autoFetch = true,
-}: UseCursorPaginationOptions<T, TFilter>) {
-    const [items, setItems] = useState<T[]>([]);
-    const [cursor, setCursor] = useState<string | null>(null);
-    const [hasMore, setHasMore] = useState<boolean>(true);
-    const [isLoading, setIsLoading] = useState<boolean>(autoFetch);
-    const [isFetchingMore, setIsFetchingMore] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [filter, setFilterState] = useState<TFilter | undefined>(initialFilter);
+}: OfflinePaginationOptions<T, TFilter>) {
+    const [visibleCount, setVisibleCount] = useState(limit);
+    const [serverCursor, setServerCursor] = useState<string | null>(null);
+    const [hasMoreServer, setHasMoreServer] = useState(true);
+    const [isSyncing, setIsSyncing] = useState(false);
 
-    // Evita recrear callbacks si el fetcher viene inline
-    const fetcherRef = useRef(fetcher);
-    fetcherRef.current = fetcher;
+    const localItems = useLiveQuery (
+        () => table
+                .orderBy(orderByField)
+                .reverse()
+                .limit(visibleCount)
+                .toArray(),
+        [table, visibleCount]
+    );
 
-    const fetchInitial = useCallback(
-        async (activeFilter?: TFilter) => {
-            setIsLoading(true);
-            setError(null);
+    const totalLocalCount = useLiveQuery(() => table.count(), [table]) ?? 0;
+
+    const syncNextPageFromServer = useCallback (
+        async (cursorToUse: string | null) => {
+            if (!navigator.onLine || isSyncing) return;
+
+            setIsSyncing(true);
+
             try {
-                const res = await fetcherRef.current({ cursor: null, limit, filter: activeFilter });
+                const res = await fetcher({ cursor: cursorToUse, limit });
+                console.log("Respuesta cruda del Server Action:", res);
 
-                setItems(res.items);
-                setCursor(res.nextCursor);
-                setHasMore(res.hasMore);
+                if (res.items.length > 0) {
+                    await table.bulkPut(res.items);
+                }
+
+                setServerCursor(res.nextCursor);
+                setHasMoreServer(res.hasMore);
             } catch (err) {
-                setError(err instanceof Error ? err.message : "Error al cargar datos");
+                console.warn("Modo offline o fallo de red, usando caché local:", err);
             } finally {
-                setIsLoading(false);
+                setIsSyncing(false);
             }
         },
-        [limit]
+        [fetcher, limit, table, isSyncing]
     );
-
-    const loadMore = useCallback(async () => {
-        if (!hasMore || isFetchingMore || isLoading) return;
-
-        setIsFetchingMore(true);
-        setError(null);
-        try {
-            const res = await fetcherRef.current({ cursor, limit, filter });
-            setItems((prev) => [...prev, ...res.items]);
-            setCursor(res.nextCursor);
-            setHasMore(res.hasMore);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Error al cargar más datos");
-        } finally {
-            setIsFetchingMore(false);
-        }
-    }, [cursor, hasMore, isFetchingMore, isLoading, limit, filter]);
-
-    const setFilter = useCallback(
-        (newFilter: TFilter) => {
-            setFilterState(newFilter);
-            setCursor(null);
-            fetchInitial(newFilter);
-        },
-        [fetchInitial]
-    );
-
-    const refresh = useCallback(() => fetchInitial(filter), [fetchInitial, filter]);
-
-    // Mutaciones locales para mantener sincronizada la UI sin re-fetching
-    const prependItem = useCallback((newItem: T) => {
-        setItems((prev) => [newItem, ...prev]);
-    }, []);
-
-    const updateItem = useCallback((updated: T) => {
-        setItems((prev) =>
-            prev.map((item) => (item.id === updated.id ? updated : item))
-        );
-    }, []);
-
-    const removeItem = useCallback((id: T["id"]) => {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-    }, []);
 
     useEffect(() => {
-        if (autoFetch) {
-            fetchInitial(filter);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        syncNextPageFromServer(null);
     }, []);
 
+    const loadMore = useCallback(async () => {
+        setVisibleCount((prev) => prev + limit);
+        if (hasMoreServer) {
+            await syncNextPageFromServer(serverCursor);
+        }
+    }, [limit, hasMoreServer, serverCursor, syncNextPageFromServer]);
+
     return {
-        items,
-        isLoading,
-        isFetchingMore,
-        hasMore,
-        error,
-        filter,
-        setFilter,
+        items: localItems ?? [],
+        isLoading: localItems === undefined,
+        isSyncing,
+        hasMore: visibleCount < totalLocalCount || hasMoreServer,
         loadMore,
-        refresh,
-        prependItem,
-        updateItem,
-        removeItem,
+        forceSync: () => syncNextPageFromServer(null),
     };
 }

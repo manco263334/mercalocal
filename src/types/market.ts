@@ -1,9 +1,9 @@
+import type { BaseEntity } from "./base";
 import type { ProductCategory } from "./product";
 
 export type StallStatus = "activo" | "pausado" | "revision" | string;
 
-export interface Market {
-  id: string;
+export interface Market extends BaseEntity {
   slug: string;
   name: string;
   zone: string;
@@ -12,11 +12,9 @@ export interface Market {
   categories: Array<ProductCategory>;
   hours: string;
   description?: string;
-  createdAt: Date;
 }
 
-export interface MarketSupabase {
-  id: any;
+export interface MarketSupabase extends Omit<BaseEntity, "createdAt" | "updatedAt"> {
   slug: any;
   name: any;
   zone: any;
@@ -25,10 +23,10 @@ export interface MarketSupabase {
   hours: any;
   description: any;
   created_at: any;
+  updated_at?: any;
 }
 
-export interface Stall {
-  id: string;
+export interface Stall extends BaseEntity {
   slug: string;
   marketId: string;
   name: string;

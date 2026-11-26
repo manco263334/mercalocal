@@ -1,0 +1,92 @@
+.skeleton-card {
+    background-color: #FFFEFA;
+    border: 1px solid #EFE9D5;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(34, 34, 34, 0.04);
+    animation: skeletonPulse 1.6s ease-in-out infinite;
+}
+
+/* Cabecera verde menta pastel (simula el toldo del mercado) */
+.skeleton-header {
+    height: 11rem;
+    width: 100%;
+    background-color: rgba(214, 236, 221, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.stall-illustration {
+    height: 6rem;
+    width: 9rem;
+    border-radius: 0.75rem;
+    background-color: rgba(188, 224, 199, 0.65);
+}
+
+/* Cuerpo de la tarjeta */
+.skeleton-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.skeleton-title {
+    height: 1.5rem;
+    width: 75%;
+    border-radius: 0.5rem;
+    background-color: #EAE3CE;
+}
+
+.skeleton-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-top: 0.25rem;
+}
+
+.skeleton-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.skeleton-icon {
+    height: 1rem;
+    width: 1rem;
+    border-radius: 50%;
+    background-color: #DCEAD9;
+    flex-shrink: 0;
+}
+
+.skeleton-line-short {
+    height: 0.95rem;
+    width: 28%;
+    border-radius: 0.375rem;
+    background-color: #F0EAD6;
+}
+
+.skeleton-line-medium {
+    height: 0.95rem;
+    width: 55%;
+    border-radius: 0.375rem;
+    background-color: #F0EAD6;
+}
+
+.skeleton-line-time {
+    height: 0.95rem;
+    width: 38%;
+    border-radius: 0.375rem;
+    background-color: #F0EAD6;
+}
+
+@keyframes skeletonPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.55;
+    }
+}

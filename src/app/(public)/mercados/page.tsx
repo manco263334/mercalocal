@@ -3,13 +3,14 @@
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { MarketGrid } from "@/components/markets/MarketGrid";
+import { MarketGrid } from "@/app/(public)/mercados/components/MarketGrid";
 import { useMarkets } from "@/context/MarketProvider";
+import { MarketsGridSkeleton } from "./components/MarketsGridSkeleton";
 
 export default function MarketsList() {
-  const { items: markets, isLoading, isFetchingMore, hasMore, loadMore } = useMarkets();
+  const { items: markets, isLoading, hasMore, loadMore } = useMarkets();
 
-  if (isLoading) return <p>Cargando mercados...</p>;
+  console.log({ isLoading });
 
   return (
     <div className="container page">
@@ -25,7 +26,12 @@ export default function MarketsList() {
           active="Todos"
         />
       </div>
-      <MarketGrid markets={markets} />
+      {
+        isLoading ? 
+          <MarketsGridSkeleton count={6} />
+        :
+          <MarketGrid markets={markets} />
+      }
     </div>
   );
 }

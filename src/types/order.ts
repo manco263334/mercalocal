@@ -1,12 +1,13 @@
-export type OrderStatus = "pendiente" | "confirmado" | "preparacion" | "listo";
+import { BaseEntity } from "./base";
+
+export type OrderStatus = "pendiente" | "confirmado" | "preparacion" | "listo" | string;
 
 export interface OrderItem {
   productId: string;
   quantity: number;
 }
 
-export interface Order {
-  id: string;
+export interface Order extends BaseEntity {
   number: string;
   stallSlug: string;
   dateLabel: string;

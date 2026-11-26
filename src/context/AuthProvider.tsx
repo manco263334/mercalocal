@@ -4,6 +4,7 @@ import type { User } from "@/types/user";
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/supabase.client";
 import { userSupabaseToUser } from "@/utils/converters/fr-userSupabase-to-user";
+import { processSyncQueue } from "@/lib/sync-managers/market/createMarkets";
 
 interface AuthContextType {
     user: User | null;
@@ -54,6 +55,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
             subscription.unsubscribe();
         };
     }, [supabase]);
+
+    useEffect(() => {
+        window.addEventListener("online", processSyncQueue);
+        processSyncQueue(); // Revisar pendientes al abrir la app
+        return () => window.removeEventListener("online", processSyncQueue);
+    }, []);
 
     return (
         <AuthContext.Provider value={{ user, isLoading, refreshUser }}>
