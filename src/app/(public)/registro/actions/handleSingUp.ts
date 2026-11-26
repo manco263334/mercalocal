@@ -1,7 +1,7 @@
 "use server";
 
 import { signUp } from "@/lib/auth-actions/signUp";
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export async function handleSignUp(data: FormData) {
     try {
@@ -11,5 +11,6 @@ export async function handleSignUp(data: FormData) {
         return { error: "Ocurrió un error al crear su cuenta, intente nuevamente" }
     }
 
-    redirect("/");
+    revalidatePath("/", "layout");
+    return { success: true };
 }

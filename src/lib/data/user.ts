@@ -1,15 +1,16 @@
 import { createClient } from "@/utils/supabase/supabase.client";
+import { User } from "@supabase/supabase-js";
 
-export async function getCurrentUser() {
+export async function getCurrentUser(): Promise<User | null> {
     const supabase = createClient();
-    const { data: user } = await supabase.auth.getUser();
+    const { data } = await supabase.auth.getUser();
 
-    return user;
+    return data.user;
 }
 
-export async function isSignedIn() {
+export async function isSignedIn(): Promise<boolean> {
     const supabase = createClient();
-    const { data: user } = await supabase.auth.getUser();
+    const { data } = await supabase.auth.getUser();
 
-    return user !== null;
+    return data.user !== null;
 }

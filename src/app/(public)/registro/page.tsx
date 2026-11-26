@@ -5,6 +5,8 @@ import { Input, Select, Checkbox } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { handleSignUp } from "./actions/handleSingUp";
+import { useAuth } from "@/context/AuthProvider";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 
@@ -14,7 +16,10 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState("Comprador");
+
+  const { refreshUser } = useAuth();
+  const router = useRouter();
 
   return (
     <div className="container page auth">
@@ -50,7 +55,9 @@ export default function RegisterPage() {
           <Select 
             id="tipo" 
             label="Tipo de cuenta" 
-            options={["Comprador", "Locatario"]} 
+            options={["Comprador", "Locatario"]}
+            defaultValue="Comprador"
+            onChange={(e) => setRole(e.target.value)}
             hint="Los locatarios podrán administrar su puesto." 
           />
 
@@ -87,12 +94,24 @@ export default function RegisterPage() {
               data.append("role", role);
 
               const result = await handleSignUp(data);
+
               if (result?.error) {
                 Swal.fire({
                   text: "Ocurrió un error al crear su cuenta, intente nuevamente",
                   icon: "error"
                 });
+                return
               }
+
+              await Promise.all ([
+                Swal.fire ({
+                  text: "Cuenta creada con éxito, favor de verificar su correo a través del enlace enviado",
+                  icon: "success"
+                }), 
+                refreshUser()
+              ]);
+
+              router.push("/ingresar");
             }}
           >
             Crear cuenta

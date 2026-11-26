@@ -1,6 +1,8 @@
 import type { Market, Stall } from "@/types/market";
+import { Pagination } from "@/types/pagination";
+import { createClient } from "@/utils/supabase/supabase.client";
 
-export const markets: Market[] = [
+export const markets: Omit<Market, "createdAt">[] = [
   {
     id: "m1",
     slug: "mercado-central",
@@ -75,7 +77,7 @@ export const stalls: Stall[] = [
   },
 ];
 
-export function getMarketById(id: string): Market | undefined {
+export function getMarketById(id: string): Omit<Market, "createdAt"> | undefined {
   return markets.find((m) => m.id === id);
 }
 
@@ -85,4 +87,36 @@ export function getStallBySlug(slug: string): Stall | undefined {
 
 export function getStallsByMarket(marketId: string): Stall[] {
   return stalls.filter((s) => s.marketId === marketId);
+}
+
+export async function getTotalMarkets(): Promise<number> {
+  const supabase = createClient();
+  const table = await supabase.schema("public").from("markets");
+  const data = await table.select('*', { count: 'exact', head: true });
+
+  return data.count ?? 0;
+}
+
+export async function getMarkets({ limit, cursor }: Pagination = { limit: 10, cursor: null }): Promise<Array<Market>> {
+  const total = await getTotalMarkets();
+
+  if (total === 0) return [];
+
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from("markets")
+    .select("id, slug, name, zone, address, stall_count, hours, description, created_at")
+    .order("created_at", { ascending: true })
+    .gte("created_at", cursor)
+    .limit(limit);
+
+  if (error) throw error;
+
+  console.log({ data });
+
+  if (data === null) return [];
+
+  //return data as Array<Market>;
+  return [];
 }

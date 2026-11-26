@@ -1,9 +1,9 @@
 export type ProductCategory =
-  | "Frutas" | "Verduras" | "Carnes" | "Pescados" | "Tortillas" | "Lácteos";
+  | "Frutas" | "Verduras" | "Carnes" | "Pescados" | "Tortillas" | "Lácteos" | string;
 
-export type SaleUnit = "kg" | "pieza" | "manojo" | "litro" | "docena" | "paquete";
+export type SaleUnit = "kg" | "pieza" | "manojo" | "litro" | "docena" | "paquete" | string;
 
-export type Availability = "disponible" | "pocas" | "agotado";
+export type Availability = "disponible" | "pocas" | "agotado" | string;
 
 export interface Product {
   id: string;

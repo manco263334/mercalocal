@@ -3,10 +3,5 @@ export interface User {
     email: string;
     name: string;
     username: string;
-    roles: Array<Role>;
-}
-
-export interface Role {
-    id: string;
-    name: string;
+    roles: Array<string>;
 }

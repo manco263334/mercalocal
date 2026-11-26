@@ -1,52 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { isSignedIn } from "@/lib/data/user";
+import { useAuth } from "@/context/AuthProvider";
 import { signOut } from "@/lib/auth-actions/signOut";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 
 export default function LoginButton() {
-    const [signedIn, setSignedIn] = useState(false); 
+    const { user, isLoading } = useAuth();
+    const router = useRouter();
 
-    useEffect(() => {
-        const fetchSignedIn = async () => {
-            const signedIn = await isSignedIn();
-            setSignedIn(signedIn);
+    const handleSignOut = async () => {
+        try {
+            await signOut();
+            router.push("/");
+            router.refresh();
+        } catch {
+            Swal.fire({
+                text: "Ocurrió un error al cerrar sesión, intente nuevamente",
+                icon: "error"
+            });
         }
+    };
 
-        fetchSignedIn();
-    }, []);
+    if (isLoading) {
+        return <Button disabled>Cargando...</Button>;
+    }
 
-    if (signedIn) {
-        return (
-            <Button
-                onClick={() => {
-                    try {
-                        signOut();
-                        setSignedIn(false);
-                        redirect("/");
-                    } catch {
-                        Swal.fire({
-                            text: "Ocurrió un error al cerrar sesión, intente nuevamente",
-                            icon: "error"
-                        });
-                    }
-                }}
-            >
-                Cerrar sesión
-            </Button>
-        );
+    if (user) {
+        return <Button onClick={handleSignOut}>Cerrar sesión</Button>;
     }
 
     return (
-        <Button
-            onClick={() => {
-                redirect("/ingresar");
-            }}
-        >
+        <Button onClick={() => router.push("/ingresar")}>
             Ingresar
         </Button>
     );
-};
+}

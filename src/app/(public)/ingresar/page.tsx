@@ -5,12 +5,17 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { handleLogin } from "./actions/handleLogin";
+import { useAuth } from "@/context/AuthProvider";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const { refreshUser } = useAuth();
+  const router = useRouter();
 
   return (
     <div className="container page auth">
@@ -50,9 +55,20 @@ export default function LoginPage() {
               if (result?.error) {
                 Swal.fire({
                   text: result.error,
-                  icon: "error",
+                  icon: "error"
                 });
+                return
               }
+
+              await Promise.all ([
+                Swal.fire ({
+                  text: "Bienvenido de vuelta",
+                  icon: "success"
+                }), 
+                refreshUser()
+              ]);
+
+              router.push("/");
             }}
           >
             Ingresar

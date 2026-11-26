@@ -44,16 +44,22 @@ export function Input({ id, label, hint, hideLabel, type = "text", placeholder, 
 interface SelectProps extends FieldProps {
   options: string[];
   defaultValue?: string;
+  onChange?: ChangeEventHandler<HTMLSelectElement, HTMLSelectElement>;
 }
 
-export function Select({ id, label, hint, hideLabel, options, defaultValue }: SelectProps) {
+export function Select({ id, label, hint, hideLabel, options, defaultValue, onChange }: SelectProps) {
   return (
     <div className="field">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "field__label"}>
         {label}
       </label>
       <div className="field__control">
-        <select id={id} name={id} defaultValue={defaultValue ?? options[0]}>
+        <select 
+          id={id} 
+          name={id} 
+          defaultValue={defaultValue ?? options[0]}
+          onChange={onChange}
+        >
           {options.map((option) => (
             <option key={option} value={option}>
               {option}

@@ -1,13 +1,16 @@
-import type { Metadata } from "next";
+"use client";
+
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { MarketGrid } from "@/components/markets/MarketGrid";
-import { markets } from "@/lib/data/markets";
+import { useMarkets } from "@/context/MarketProvider";
 
-export const metadata: Metadata = { title: "Mercados" };
+export default function MarketsList() {
+  const { items: markets, isLoading, isFetchingMore, hasMore, loadMore } = useMarkets();
 
-export default function MarketsPage() {
+  if (isLoading) return <p>Cargando mercados...</p>;
+
   return (
     <div className="container page">
       <PageHeader

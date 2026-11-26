@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 
 interface MarketCardProps {
-  market: Market;
+  market: Omit<Market, "createdAt">;
   stalls: Stall[];
 }
 

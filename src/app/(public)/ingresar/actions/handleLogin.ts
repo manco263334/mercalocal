@@ -1,7 +1,7 @@
 "use server";
 
 import { login } from "@/lib/auth-actions/logIn";
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export async function handleLogin(data: FormData) {
     try {
@@ -11,5 +11,6 @@ export async function handleLogin(data: FormData) {
         return { error: "Ocurrió un error al validar sus datos, intente nuevamente" };
     }
 
-    redirect("/");
+    revalidatePath("/", "layout");
+    return { success: true };
 }

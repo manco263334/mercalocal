@@ -1,6 +1,6 @@
 import type { ProductCategory } from "./product";
 
-export type StallStatus = "activo" | "pausado" | "revision";
+export type StallStatus = "activo" | "pausado" | "revision" | string;
 
 export interface Market {
   id: string;
@@ -12,6 +12,19 @@ export interface Market {
   categories: Array<ProductCategory>;
   hours: string;
   description?: string;
+  createdAt: Date;
+}
+
+export interface MarketSupabase {
+  id: any;
+  slug: any;
+  name: any;
+  zone: any;
+  address: any;
+  stall_count: any;
+  hours: any;
+  description: any;
+  created_at: any;
 }
 
 export interface Stall {
