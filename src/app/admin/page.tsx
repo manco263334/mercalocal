@@ -1,47 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+"use client";
+
 import { PanelShell } from "@/components/layout/PanelShell";
 import { adminNav } from "@/components/layout/navItems";
 import { StatCard } from "@/components/ui/StatCard";
-import { DataTable, type Column } from "@/components/ui/DataTable";
+import { DataTable } from "@/components/ui/DataTable";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
-import { adminMetrics, adminStallRows, marketActivity, recentActivity, type AdminStallRow } from "@/lib/data/dashboard";
-import { markets, getStallBySlug, getMarketById } from "@/lib/data/markets";
-import type { Market, StallStatus } from "@/types/market";
-
-export const metadata: Metadata = { title: "Administración" };
-
-const statusConfig: Record<StallStatus, { label: string; tone: BadgeTone }> = {
-  activo: { label: "Activo", tone: "green" },
-  pausado: { label: "Pausado", tone: "gray" },
-  revision: { label: "En revisión", tone: "yellow" },
-};
-
-function StatusBadge({ status }: { status: StallStatus }) {
-  const { label, tone } = statusConfig[status];
-  return <Badge tone={tone}>{label}</Badge>;
-}
-
-const marketColumns: Column<Market>[] = [
-  { header: "Mercado", cell: (m) => <span className="strong">{m.name}</span> },
-  { header: "Zona", cell: (m) => m.zone },
-  { header: "Puestos", cell: (m) => m.stallCount },
-  { header: "Pedidos hoy", cell: (m) => marketActivity[m.id]?.ordersToday ?? 0 },
-  { header: "Estado", cell: (m) => <StatusBadge status={marketActivity[m.id]?.status ?? "activo"} /> },
-];
-
-const stallColumns: Column<AdminStallRow>[] = [
-  { header: "Puesto", cell: (r) => <span className="strong">{getStallBySlug(r.stallSlug)?.name}</span> },
-  { header: "Mercado", cell: (r) => {
-      const stall = getStallBySlug(r.stallSlug);
-      return stall ? getMarketById(stall.marketId)?.name : "—";
-    } },
-  { header: "Categoría", cell: (r) => getStallBySlug(r.stallSlug)?.category },
-  { header: "Pedidos hoy", cell: (r) => r.ordersToday },
-  { header: "Estado", cell: (r) => <StatusBadge status={r.status} /> },
-];
+import { adminMetrics, adminStallRows, recentActivity } from "@/lib/data/dashboard";
+import { markets } from "@/lib/data/markets";
+import { MarketsProvider, useMarkets } from "@/context/MarketProvider";
+import { marketColumns } from "./components/marketColumns";
+import { stallColumns } from "./components/stallColumns";
+import Link from "next/link";
 
 export default function AdminPage() {
   return (
@@ -69,13 +39,15 @@ export default function AdminPage() {
 
       <section id="mercados" className="panel-section" aria-labelledby="t-mercados">
         <SectionTitle id="t-mercados" title="Mercados" />
-        <DataTable caption="Mercados registrados" columns={marketColumns} rows={markets} rowKey={(m) => m.id} />
+        <MarketsProvider>
+          <DataTable caption="Mercados registrados" columns={marketColumns} useHook={useMarkets} rowKey={(m) => m.id} />
+        </MarketsProvider>
       </section>
 
-      <section id="puestos" className="panel-section" aria-labelledby="t-puestos">
+      {/* <section id="puestos" className="panel-section" aria-labelledby="t-puestos">
         <SectionTitle id="t-puestos" title="Puestos" />
         <DataTable caption="Puestos registrados" columns={stallColumns} rows={adminStallRows} rowKey={(r) => r.stallSlug} />
-      </section>
+      </section> */}
 
       <section id="actividad" className="panel-section" aria-labelledby="t-actividad">
         <SectionTitle id="t-actividad" title="Actividad reciente" />

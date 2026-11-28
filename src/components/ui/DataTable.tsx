@@ -1,3 +1,4 @@
+import type { GetHookContent } from "@/types/context";
 import type { ReactNode } from "react";
 
 export interface Column<T> {
@@ -9,11 +10,13 @@ export interface Column<T> {
 interface DataTableProps<T> {
   caption: string;
   columns: Column<T>[];
-  rows: T[];
+  useHook: GetHookContent<T>;
   rowKey: (row: T) => string;
 }
 
-export function DataTable<T>({ caption, columns, rows, rowKey }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, useHook, rowKey }: DataTableProps<T>) {
+  const { items: rows, isLoading, hasMore, loadMore } = useHook();
+
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={caption}>
       <table className="table">

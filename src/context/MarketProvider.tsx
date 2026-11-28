@@ -7,4 +7,9 @@ import { db } from "@/lib/db";
 export const {
     useEntityContext: useMarkets,
     Provider: MarketsProvider
-} = createCursorContext("Markets", getMarkets, db.markets);
+} = createCursorContext({
+    entityName: "Markets", 
+    fetcher: getMarkets, 
+    table: db.markets, 
+    entityKey: "markets"
+});

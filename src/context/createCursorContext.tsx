@@ -2,16 +2,28 @@
 
 import type { CursorFetcher } from "@/types/pagination";
 import type { BaseEntity } from "@/types/base";
+import type { GetContextResult } from "@/types/context";
 import { createContext, PropsWithChildren, useContext } from "react";
 import { useOfflineCursorPagination } from "@/hooks/useCursorPagination";
 import { Table } from "dexie";
 
-export function createCursorContext<T extends BaseEntity, TFilter = void> (
-    entityName: string,
-    fetcher: CursorFetcher<T, TFilter>,
-    table: Table<T, string>,
-    defaultLimit: number = 10
-) {
+export interface CreateCursorContextProps<T, TFilter> {
+    entityName: string;
+    fetcher: CursorFetcher<T, TFilter>;
+    table: Table<T, string, T>;
+    entityKey: string;
+    orderByField?: keyof T & string;
+    limit?: number
+}
+
+export function createCursorContext<T extends BaseEntity, TFilter = void> ({
+    table,
+    fetcher,
+    entityKey,
+    entityName,
+    limit = 10,
+    orderByField = "createdAt"
+}: CreateCursorContextProps<T, TFilter>): GetContextResult<TFilter, T> {
     type ContextValue = ReturnType<typeof useOfflineCursorPagination<T, TFilter>>;
 
     const Context = createContext<ContextValue | undefined>(undefined);
@@ -21,11 +33,15 @@ export function createCursorContext<T extends BaseEntity, TFilter = void> (
         initialFilter
     }: PropsWithChildren<{ initialFilter?: TFilter }>) {
         const pagination = useOfflineCursorPagination<T, TFilter>({
+            entityKey,
             fetcher,
-            limit: defaultLimit,
+            limit,
             initialFilter,
-            table
+            table,
+            orderByField
         });
+
+        //console.log({ pagination });
 
         return <Context.Provider value={pagination}>{children}</Context.Provider>;
     }

@@ -7,11 +7,11 @@ export function marketSupabaseToMarket(rawMarket: MarketSupabase): Market {
         name: rawMarket.name,
         zone: rawMarket.zone,
         address: rawMarket.address,
-        stallCount: rawMarket.stallCount,
+        stallCount: rawMarket.stall_count,
         hours: rawMarket.hours,
         description: rawMarket.description,
-        createdAt: rawMarket.createdAt,
-        updatedAt: rawMarket.updatedAt,
+        createdAt: rawMarket.created_at,
+        updatedAt: rawMarket.updated_at,
         categories: []
     } as Market;
 }
