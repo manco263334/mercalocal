@@ -29,7 +29,7 @@ export async function createMarketOfflineFirst(data: Omit<Market, "id" | "create
 export async function processSyncQueue() {
     if (typeof navigator === "undefined" || !navigator.onLine) return;
 
-    const pendingTasks = await db.syncQueue.orderBy("created_at").toArray();
+    const pendingTasks = await db.syncQueue.orderBy("createdAt").toArray();
 
     for (const task of pendingTasks) {
         try {

@@ -14,16 +14,16 @@ export interface Market extends BaseEntity {
   description?: string;
 }
 
-export interface MarketSupabase extends Omit<BaseEntity, "createdAt" | "updatedAt"> {
+export interface MarketSupabase extends BaseEntity {
   slug: any;
   name: any;
   zone: any;
   address: any;
-  stall_count: any;
+  stallCount: any;
   hours: any;
   description: any;
-  created_at: any;
-  updated_at?: any;
+  createdAt: any;
+  updatedAt?: any
 }
 
 export interface Stall extends BaseEntity {

@@ -3,14 +3,13 @@
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { MarketGrid } from "@/app/(public)/mercados/components/MarketGrid";
+import { MarketGrid } from "@/components/markets/MarketGrid";
 import { useMarkets } from "@/context/MarketProvider";
-import { MarketsGridSkeleton } from "./components/MarketsGridSkeleton";
+import { MarketsGridSkeleton } from "../../../components/markets/MarketsGridSkeleton";
+import { PaginationControls } from "@/components/layout/PaginationControls";
 
 export default function MarketsList() {
-  const { items: markets, isLoading, hasMore, loadMore } = useMarkets();
-
-  console.log({ isLoading });
+  const { items: markets, isLoading, hasMore, loadMore, isSyncing } = useMarkets();
 
   return (
     <div className="container page">
@@ -26,12 +25,21 @@ export default function MarketsList() {
           active="Todos"
         />
       </div>
-      {
-        isLoading ? 
-          <MarketsGridSkeleton count={6} />
-        :
-          <MarketGrid markets={markets} />
-      }
+
+      {isLoading ? (
+        <MarketsGridSkeleton count={6} />
+      ) : (
+        <MarketGrid markets={markets} />
+      )}
+
+      {!isLoading && hasMore && (
+        <PaginationControls
+          hasMore={hasMore}
+          onNext={loadMore}
+          isLoading={isSyncing}
+          nextLabel="Ver más mercados"
+        />
+      )}
     </div>
   );
 }

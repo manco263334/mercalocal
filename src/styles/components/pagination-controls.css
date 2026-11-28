@@ -1,0 +1,55 @@
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.pagination-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: 9999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1.5px solid #E2D9C2;
+    background-color: #FFFEFA;
+    color: #222222;
+}
+
+.pagination-button:hover:not(:disabled) {
+    border-color: #2B7A30;
+    background-color: #F4F9F4;
+    color: #2B7A30;
+}
+
+/* Estilo destacado para el botón de avanzar / cargar más */
+.pagination-primary {
+    background-color: #2B7A30;
+    border-color: #2B7A30;
+    color: #FFFFFF;
+}
+
+.pagination-primary:hover:not(:disabled) {
+    background-color: #226326;
+    border-color: #226326;
+    color: #FFFFFF;
+}
+
+.pagination-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pagination-page-indicator {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #5C584C;
+    padding: 0 0.5rem;
+}

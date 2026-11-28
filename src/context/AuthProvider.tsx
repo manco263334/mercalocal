@@ -62,6 +62,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
         return () => window.removeEventListener("online", processSyncQueue);
     }, []);
 
+    useEffect(() => {
+        if (!navigator.onLine) return;
+
+        window.addEventListener("online", processSyncQueue);
+        processSyncQueue(); // Revisar pendientes al abrir la app
+        return () => window.removeEventListener("online", processSyncQueue);
+    }, [navigator.onLine]);
+
     return (
         <AuthContext.Provider value={{ user, isLoading, refreshUser }}>
             {children}

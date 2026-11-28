@@ -13,16 +13,23 @@ export interface SyncQueueItem {
     createdAt: number;
 }
 
+export interface SyncMeta {
+    entity: string;
+    lastSyncedAt: number; // Timestamp en ms
+}
+
 class AppDatabase extends Dexie {
     markets!: Table<OfflineMarket, string>;
     syncQueue!: Table<SyncQueueItem, number>;
+    syncMeta!: Table<SyncMeta, string>;
 
     constructor() {
         super("AppLocalDB");
         // Definimos índices: id es clave primaria, created_at y market_id son indexados para paginar y filtrar rápido
-        this.version(1).stores({
-            markets: "id, slug, name, zone, address, stall_count, hours, description, createdAt, updated_at, sync_status",
-            syncQueue: "++id, entity, createdAt"
+        this.version(3).stores({
+            markets: "id, slug, name, zone, address, stallCount, hours, description, createdAt, updatedAt, sync_status",
+            syncQueue: "++id, entity, createdAt",
+            syncMeta: "entity"
         });
     }
 }

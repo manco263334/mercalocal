@@ -2,7 +2,8 @@
 @import "../styles/components/layout.css";
 @import "../styles/components/cards.css";
 @import "../styles/components/pages.css";
-@import "../styles//components/card-skeleton.css";
+@import "../styles/components/card-skeleton.css";
+@import "../styles/components/pagination-controls.css";
 
 :root {
   --green: #2e7d32;
