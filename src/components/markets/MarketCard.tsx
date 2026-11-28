@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 
 interface MarketCardProps {
   market: Omit<Market, "createdAt">;
-  stalls: Stall[];
+  stalls: Omit<Stall, "createdAt">[];
 }
 
 export function MarketCard({ market, stalls }: MarketCardProps) {

@@ -8,11 +8,11 @@ function sumItems(items: OrderItem[]): number {
   );
 }
 
-function makeOrder(base: Omit<Order, "total">): Order {
+function makeOrder(base: Omit<Order, "total" | "createdAt">): Omit<Order, "createdAt"> {
   return { ...base, total: sumItems(base.items) };
 }
 
-export const orders: Order[] = [
+export const orders: Omit<Order, "createdAt">[] = [
   makeOrder({ id: "o1", number: "MLO-2410", stallSlug: "frutas-dona-chela", dateLabel: "Hoy, 23 oct", pickupSlot: "5:00 – 5:30 pm", status: "pendiente", items: [{ productId: "p101", quantity: 2 }, { productId: "p103", quantity: 1 }] }),
   makeOrder({ id: "o2", number: "MLO-2409", stallSlug: "tortilleria-la-rosa", dateLabel: "Hoy, 23 oct", pickupSlot: "6:00 – 6:30 pm", status: "confirmado", items: [{ productId: "p501", quantity: 2 }, { productId: "p502", quantity: 1 }] }),
   makeOrder({ id: "o3", number: "MLO-2408", stallSlug: "pescados-el-marino", dateLabel: "Hoy, 23 oct", pickupSlot: "11:00 – 11:30 am", status: "preparacion", items: [{ productId: "p401", quantity: 1 }, { productId: "p403", quantity: 2 }] }),

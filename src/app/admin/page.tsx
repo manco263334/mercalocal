@@ -6,11 +6,11 @@ import { StatCard } from "@/components/ui/StatCard";
 import { DataTable } from "@/components/ui/DataTable";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Icon } from "@/components/ui/Icon";
-import { adminMetrics, adminStallRows, recentActivity } from "@/lib/data/dashboard";
-import { markets } from "@/lib/data/markets";
+import { adminMetrics, /*adminStallRows,*/ recentActivity } from "@/lib/data/dashboard";
+//import { markets } from "@/lib/data/markets";
 import { MarketsProvider, useMarkets } from "@/context/MarketProvider";
 import { marketColumns } from "./components/marketColumns";
-import { stallColumns } from "./components/stallColumns";
+//import { stallColumns } from "./components/stallColumns";
 import Link from "next/link";
 
 export default function AdminPage() {

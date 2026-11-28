@@ -3,7 +3,7 @@ import { getStallBySlug } from "@/lib/data/markets";
 import { ProductCard } from "./ProductCard";
 
 interface ProductGridProps {
-  products: Product[];
+  products: Omit<Product, "createdAt">[];
   showStall?: boolean;
 }
 

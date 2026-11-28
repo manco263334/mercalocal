@@ -15,7 +15,7 @@ interface DataTableProps<T> {
 }
 
 export function DataTable<T>({ caption, columns, useHook, rowKey }: DataTableProps<T>) {
-  const { items: rows, isLoading, hasMore, loadMore } = useHook();
+  const { items: rows/*, isLoading, hasMore, loadMore*/ } = useHook();
 
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={caption}>

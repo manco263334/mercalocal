@@ -1,6 +1,6 @@
 import type { Product } from "@/types/product";
 
-export const products: Product[] = [
+export const products: Omit<Product, "createdAt">[] = [
   { id: "p101", stallSlug: "frutas-dona-chela", name: "Mango ataulfo", category: "Frutas", section: "Tropicales", price: 38, unit: "kg", availability: "disponible", description: "Mango maduro, dulce y sin fibra. Ideal para comer solo o en licuado." },
   { id: "p102", stallSlug: "frutas-dona-chela", name: "Plátano macho", category: "Frutas", section: "Tropicales", price: 24, unit: "kg", availability: "disponible", description: "Plátano macho firme, para freír, hornear o cocer." },
   { id: "p103", stallSlug: "frutas-dona-chela", name: "Papaya maradol", category: "Frutas", section: "Tropicales", price: 32, unit: "kg", availability: "pocas", description: "Papaya de pulpa roja y dulce, vendida por kilo." },
@@ -25,10 +25,10 @@ export const products: Product[] = [
 
 export const popularProductIds = ["p101", "p201", "p501", "p601"];
 
-export function getProductById(id: string): Product | undefined {
+export function getProductById(id: string): Omit<Product, "createdAt"> | undefined {
   return products.find((p) => p.id === id);
 }
 
-export function getProductsByStall(stallSlug: string): Product[] {
+export function getProductsByStall(stallSlug: string): Omit<Product, "createdAt">[] {
   return products.filter((p) => p.stallSlug === stallSlug);
 }

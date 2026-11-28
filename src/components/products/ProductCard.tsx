@@ -6,7 +6,7 @@ import { ProductPrice } from "./ProductPrice";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 
 interface ProductCardProps {
-  product: Product;
+  product: Omit<Product, "createdAt">;
   stallName?: string;
 }
 

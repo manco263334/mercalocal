@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { OrderStatusBadge, orderStatusConfig } from "./OrderStatusBadge";
 
-export function OrderCard({ order }: { order: Order }) {
+export function OrderCard({ order }: { order: Omit<Order, "createdAt"> }) {
   const stall = getStallBySlug(order.stallSlug);
   const step = orderStatusConfig[order.status].step;
   const summary = order.items
